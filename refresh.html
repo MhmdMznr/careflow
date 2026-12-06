@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Updating Careflow</title></head>
+<body style="font-family:Arial,sans-serif;padding:48px;color:#172d32;background:#f6f8f9">
+<h2>Loading the updated Careflow…</h2><p>Your saved accounts and records are preserved.</p>
+<script>
+(async () => {
+  const root = new URL('./', location.href);
+  if ('serviceWorker' in navigator) {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    for (const registration of registrations) {
+      const worker = registration.active || registration.waiting || registration.installing;
+      if (registration.scope === root.href && worker && new URL(worker.scriptURL).pathname.endsWith('/flutter_service_worker.js')) {
+        await registration.unregister();
+      }
+    }
+  }
+  if ('caches' in window) {
+    await Promise.all(['flutter-app-cache','flutter-temp-cache','flutter-app-manifest'].map(name => caches.delete(name)));
+  }
+  location.replace(root.href + '?release=availability-ownership');
+})().catch(() => {
+  document.querySelector('p').textContent = 'Please close the app tab and reopen Careflow to finish updating.';
+});
+</script></body></html>
