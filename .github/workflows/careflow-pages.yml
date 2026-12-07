@@ -1,0 +1,42 @@
+name: Publish Careflow web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.35.7'
+      - name: Build the Flutter web app
+        run: |
+          mkdir -p lib web/icons
+          cp main.dart auth.dart lib/
+          cp index.html flutter_bootstrap.js manifest.json favicon.png refresh.html web/
+          cp Icon-*.png web/icons/
+          flutter pub get
+          flutter build web --release --base-href /careflow/
+          test -s build/web/main.dart.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
